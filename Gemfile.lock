@@ -112,6 +112,7 @@ GEM
     ffi (1.17.4-aarch64-linux-musl)
     ffi (1.17.4-arm-linux-gnu)
     ffi (1.17.4-arm-linux-musl)
+    ffi (1.17.4-arm64-darwin)
     ffi (1.17.4-x86_64-darwin)
     ffi (1.17.4-x86_64-linux-gnu)
     ffi (1.17.4-x86_64-linux-musl)
@@ -190,6 +191,8 @@ GEM
       racc (~> 1.4)
     nokogiri (1.19.7-arm-linux-musl)
       racc (~> 1.4)
+    nokogiri (1.19.7-arm64-darwin)
+      racc (~> 1.4)
     nokogiri (1.19.7-x86_64-darwin)
       racc (~> 1.4)
     nokogiri (1.19.7-x86_64-linux-gnu)
@@ -214,6 +217,7 @@ GEM
     prism (2.1.0-aarch64-linux-musl)
     prism (2.1.0-arm-linux-gnu)
     prism (2.1.0-arm-linux-musl)
+    prism (2.1.0-arm64-darwin)
     prism (2.1.0-x86_64-darwin)
     prism (2.1.0-x86_64-linux-gnu)
     prism (2.1.0-x86_64-linux-musl)
@@ -379,6 +383,7 @@ PLATFORMS
   aarch64-linux-musl
   arm-linux-gnu
   arm-linux-musl
+  arm64-darwin-25
   x86_64-darwin-23
   x86_64-linux
   x86_64-linux-gnu
@@ -391,6 +396,7 @@ DEPENDENCIES
   bundler-audit
   config
   debug
+  dotenv
   image_processing (~> 1.2)
   kamal
   pg (~> 1.1)
