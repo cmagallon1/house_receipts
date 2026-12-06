@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  # Add authentication for devs in the future for the api-docs
   mount Rswag::Ui::Engine => "/api-docs"
   mount Rswag::Api::Engine => "/api-docs"
   # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
@@ -11,5 +12,6 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   namespace :v1 do
+    resources :users, only: [ :create ]
   end
 end
