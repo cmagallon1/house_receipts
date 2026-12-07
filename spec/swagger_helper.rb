@@ -23,14 +23,7 @@ RSpec.configure do |config|
       },
       paths: {},
       servers: [
-        {
-          url: 'https://{defaultHost}',
-          variables: {
-            defaultHost: {
-              default: 'www.example.com'
-            }
-          }
-        }
+        { url: 'http://localhost:3000', description: 'Local development' }
       ]
     }
   }
