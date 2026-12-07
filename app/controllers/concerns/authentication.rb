@@ -3,6 +3,7 @@ module Authentication
 
   included do
     before_action :require_authentication
+    helper_method :authenticated?
   end
 
   class_methods do
