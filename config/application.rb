@@ -29,17 +29,7 @@ module HouseReceipts
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
 
-    config.session_store :cookie_store,
-      key: "_house_receipts_session",
-      secure: Rails.env.production?,
-      httponly: true,
-      same_site: :lax,
-      expire_after: 1.week
-
-    # Required for all session managers (regardless of session_store)
+    # Needed for the signed session_id cookie used by the Authentication concern
     config.middleware.use ActionDispatch::Cookies
-
-    # Attaching the options and store
-    config.middleware.use config.session_store, config.session_options
   end
 end
