@@ -1,6 +1,6 @@
 require "swagger_helper"
 
-RSpec.describe V1::UsersController, type: :request do
+RSpec.describe "V1::Users", type: :request do
   path "/v1/users" do
     post "Signs up a user" do
       tags "Users"
@@ -43,7 +43,7 @@ RSpec.describe V1::UsersController, type: :request do
         it "process sign up request properly" do |example|
           expect { submit_request(example.metadata) }.to change { User.count }.by(1)
           assert_response_matches_metadata(example.metadata)
-          expect(response.cookies["_house_receipts_session"]).to be_present
+          expect(response.cookies["session_id"]).to be_present
           expect(response.parsed_body).to eq(
             "user" => { "id" => User.last.id, "name" => "john", "email_address" => "john@gmail.com" }
           )
@@ -82,7 +82,7 @@ RSpec.describe V1::UsersController, type: :request do
           it "returns name error" do |example|
             expect { submit_request(example.metadata) }.not_to change { User.count }
             expect(response).to have_http_status(:unprocessable_entity)
-            expect(response.cookies["_house_receipts_session"]).to be_blank
+            expect(response.cookies["session_id"]).to be_blank
             expect(response.parsed_body["errors"]).to eq({ "name" => [ "can't be blank" ] })
           end
         end
