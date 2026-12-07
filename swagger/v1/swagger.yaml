@@ -4,6 +4,79 @@ info:
   title: API V1
   version: v1
 paths:
+  "/v1/session":
+    post:
+      summary: Signs in a user
+      tags:
+      - Sessions
+      parameters: []
+      responses:
+        '201':
+          description: user signed in
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email_address:
+                        type: string
+                    required:
+                    - id
+                    - name
+                    - email_address
+                required:
+                - user
+        '401':
+          description: invalid credentials
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: string
+                required:
+                - errors
+        '400':
+          description: user key missing
+        '415':
+          description: unsupported media type
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  properties:
+                    email_address:
+                      type: string
+                      example: john@gmail.com
+                    password:
+                      type: string
+                      example: password123
+                  required:
+                  - email_address
+                  - password
+              required:
+              - user
+    delete:
+      summary: Signs out a user
+      tags:
+      - Sessions
+      responses:
+        '204':
+          description: user signed out
+        '401':
+          description: not authenticated
   "/v1/users":
     post:
       summary: Signs up a user
