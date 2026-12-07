@@ -1,0 +1,82 @@
+---
+openapi: 3.0.1
+info:
+  title: API V1
+  version: v1
+paths:
+  "/v1/users":
+    post:
+      summary: Signs up a user
+      tags:
+      - Users
+      parameters: []
+      responses:
+        '201':
+          description: user created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      name:
+                        type: string
+                      email_address:
+                        type: string
+                    required:
+                    - id
+                    - name
+                    - email_address
+                required:
+                - user
+        '422':
+          description: invalid params
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '400':
+          description: user key missing
+        '415':
+          description: unsupported media type
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                user:
+                  type: object
+                  properties:
+                    name:
+                      type: string
+                      example: john
+                    email_address:
+                      type: string
+                      example: john@gmail.com
+                    password:
+                      type: string
+                      example: password123
+                      minLength: 8
+                  required:
+                  - name
+                  - email_address
+                  - password
+              required:
+              - user
+servers:
+- url: http://localhost:3000
+  description: Local development
