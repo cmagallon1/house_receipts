@@ -42,7 +42,7 @@ gem "config"
 gem "dotenv", groups: [ :development, :test ]
 
 group :development, :test do
-  gem "pry", "~> 0.15.0"
+  gem "pry", "~> 0.16.1"
 
   gem "factory_bot_rails"
 
