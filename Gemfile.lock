@@ -96,7 +96,7 @@ GEM
       deep_merge (~> 1.2, >= 1.2.1)
       ostruct
     connection_pool (3.0.3)
-    crass (1.0.8)
+    crass (1.0.9)
     date (3.6.0)
     debug (1.11.1)
       irb (~> 1.10)
@@ -104,7 +104,7 @@ GEM
     deep_merge (1.2.2)
     diff-lcs (1.6.2)
     dotenv (3.2.0)
-    drb (2.2.3)
+    drb (2.3.0)
     ed25519 (1.4.0)
     erb (6.0.7)
     erubi (1.13.1)
@@ -289,7 +289,7 @@ GEM
     rspec-mocks (3.13.9)
       diff-lcs (>= 1.2.0, < 2.0)
       rspec-support (~> 3.13.0)
-    rspec-rails (8.0.5)
+    rspec-rails (8.1.0)
       actionpack (>= 7.2)
       activesupport (>= 7.2)
       railties (>= 7.2)
@@ -416,7 +416,7 @@ DEPENDENCIES
   puma (>= 5.0)
   rack-cors
   rails (~> 8.1.4, >= 8.1.4.1)
-  rspec-rails (~> 8.0.0)
+  rspec-rails (~> 8.1.0)
   rswag
   rubocop-rails-omakase
   solid_cable
