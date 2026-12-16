@@ -30,7 +30,7 @@ module Authentication
   end
 
   def request_authentication
-    render json: { errors: "Not authenticated" }, status: :unauthorized
+    render json: { errors: { base: [ "Not authenticated" ] } }, status: :unauthorized
   end
 
   def start_new_session_for(user)

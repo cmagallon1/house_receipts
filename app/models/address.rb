@@ -13,4 +13,5 @@ class Address < ApplicationRecord
   validates :estate_id, uniqueness: true
 
   # TODO: In the future validate that address is only in mexico city
+  # TODO: In the future validate that one address is not repeated in several estates
 end
