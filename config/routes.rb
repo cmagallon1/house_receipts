@@ -15,7 +15,9 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   namespace :v1 do
+    resources :estates, except: %i[new edit]
     resources :users, only: [ :create ]
+
     resource :session, only: [ :create, :destroy ]
   end
 end
