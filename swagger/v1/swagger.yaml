@@ -182,7 +182,7 @@ paths:
                     description:
                       type: string
                       example: Two bedroom apartment
-                    address:
+                    address_attributes:
                       type: object
                       properties:
                         street:
@@ -204,7 +204,7 @@ paths:
                   required:
                   - price
                   - description
-                  - address
+                  - address_attributes
               required:
               - estate
   "/v1/estates/{id}":
@@ -402,7 +402,7 @@ paths:
                     description:
                       type: string
                       example: Renovated apartment
-                    address:
+                    address_attributes:
                       type: object
                       properties:
                         street:

@@ -14,17 +14,13 @@ class V1::EstatesController < ApplicationController
   end
 
   def create
-    new_estate = Current.user.estates.new(estate_params)
-    new_estate.build_address(address_params) if address_params.present?
-    new_estate.save!
+    new_estate = Current.user.estates.create!(estate_params)
 
     render json: { estate: attributes_for(new_estate) }, status: :created
   end
 
   def update
-    estate.assign_attributes(estate_params)
-    estate.address.assign_attributes(address_params) if address_params.present?
-    estate.save!
+    estate.update!(estate_params)
 
     render json: { estate: attributes_for(estate) }, status: :ok
   end
@@ -55,10 +51,6 @@ class V1::EstatesController < ApplicationController
   end
 
   def estate_params
-    params.require(:estate).permit(:price, :description)
-  end
-
-  def address_params
-    params.require(:estate).permit(address: %i[street city country postal_code])[:address] || {}
+    params.expect(estate: [ :price, :description, address_attributes: %i[street city country postal_code] ])
   end
 end

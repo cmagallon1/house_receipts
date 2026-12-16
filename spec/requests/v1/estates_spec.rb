@@ -102,7 +102,7 @@ RSpec.describe "V1::Estates", type: :request do
             properties: {
               price: { type: :number, example: 1500.5 },
               description: { type: :string, example: "Two bedroom apartment" },
-              address: {
+              address_attributes: {
                 type: :object,
                 properties: {
                   street: { type: :string, example: "Av. Reforma 1" },
@@ -113,14 +113,14 @@ RSpec.describe "V1::Estates", type: :request do
                 required: %w[street city postal_code]
               }
             },
-            required: %w[price description address]
+            required: %w[price description address_attributes]
           }
         },
         required: %w[estate]
       }
 
       let(:address_params) { attributes_for(:address) }
-      let(:estate_params) { { estate: attributes_for(:estate).merge(address: address_params) } }
+      let(:estate_params) { { estate: attributes_for(:estate).merge(address_attributes: address_params) } }
 
       response "201", "estate created" do
         schema estate_schema
@@ -140,7 +140,7 @@ RSpec.describe "V1::Estates", type: :request do
       response "422", "invalid estate" do
         schema validation_errors_schema
 
-        let(:estate_params) { { estate: attributes_for(:estate, price: -1).merge(address: address_params) } }
+        let(:estate_params) { { estate: attributes_for(:estate, price: -1).merge(address_attributes: address_params) } }
 
         it "returns the validation errors" do |example|
           expect { submit_request(example.metadata) }.not_to change { Estate.count }
@@ -182,7 +182,7 @@ RSpec.describe "V1::Estates", type: :request do
       response "422", "address is not an object" do
         schema validation_errors_schema
 
-        let(:estate_params) { { estate: attributes_for(:estate).merge(address: "not an object") } }
+        let(:estate_params) { { estate: attributes_for(:estate).merge(address_attributes: "not an object") } }
 
         it "returns the address error and creates nothing" do |example|
           expect { submit_request(example.metadata) }.not_to change { [ Estate.count, Address.count ] }
@@ -264,7 +264,7 @@ RSpec.describe "V1::Estates", type: :request do
             properties: {
               price: { type: :number, example: 1800 },
               description: { type: :string, example: "Renovated apartment" },
-              address: {
+              address_attributes: {
                 type: :object,
                 properties: {
                   street: { type: :string, example: "Av. Reforma 1" },
@@ -294,7 +294,7 @@ RSpec.describe "V1::Estates", type: :request do
 
         context "when the address is sent" do
           let(:new_address) { attributes_for(:address) }
-          let(:estate_params) { { estate: { address: new_address } } }
+          let(:estate_params) { { estate: { address_attributes: new_address } } }
 
           run_test! "updates the address" do |response|
             expect(estate.address.reload).to have_attributes(new_address.slice(:street, :city, :postal_code))
@@ -303,10 +303,10 @@ RSpec.describe "V1::Estates", type: :request do
         end
 
         context "when only part of the address is sent" do
-          let(:estate_params) { { estate: { address: { city: Faker::Address.city } } } }
+          let(:estate_params) { { estate: { address_attributes: { city: Faker::Address.city } } } }
 
           run_test! "keeps the other address fields" do
-            expect(estate.address.reload).to have_attributes(city: estate_params[:estate][:address][:city], street: estate.address.street)
+            expect(estate.address.reload).to have_attributes(city: estate_params[:estate][:address_attributes][:city], street: estate.address.street)
           end
         end
       end
@@ -325,7 +325,7 @@ RSpec.describe "V1::Estates", type: :request do
         end
 
         context "when the address is invalid" do
-          let(:estate_params) { { estate: { description: Faker::Lorem.sentence, address: { postal_code: "123" } } } }
+          let(:estate_params) { { estate: { description: Faker::Lorem.sentence, address_attributes: { postal_code: "123" } } } }
 
           it "returns the address errors and updates nothing" do |example|
             expect { submit_request(example.metadata) }.not_to change { [ estate.reload.description, estate.address.reload.postal_code ] }
