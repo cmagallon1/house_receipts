@@ -156,6 +156,15 @@ RSpec.describe "V1::Estates", type: :request do
             expect(response.parsed_body["errors"]).to have_key("address.postal_code")
           end
         end
+
+        context "when the address properties are blank" do
+          let(:address_params) { { street: "", city: "", postal_code: "" } }
+
+          it "returns an error for each required address property and creates nothing" do |example|
+            expect { submit_request(example.metadata) }.not_to change { [ Estate.count, Address.count ] }
+            expect(response.parsed_body["errors"]).to include("address.street", "address.city", "address.postal_code")
+          end
+        end
       end
 
       response "422", "address missing" do
@@ -166,7 +175,7 @@ RSpec.describe "V1::Estates", type: :request do
         it "returns the address error and creates nothing" do |example|
           expect { submit_request(example.metadata) }.not_to change { Estate.count }
           assert_response_matches_metadata(example.metadata)
-          expect(response.parsed_body["errors"]).to include("address.street", "address.city", "address.postal_code")
+          expect(response.parsed_body["errors"]).to eq("address" => [ "can't be blank" ])
         end
       end
 
@@ -177,7 +186,7 @@ RSpec.describe "V1::Estates", type: :request do
 
         it "returns the address error and creates nothing" do |example|
           expect { submit_request(example.metadata) }.not_to change { [ Estate.count, Address.count ] }
-          expect(response.parsed_body["errors"]).to include("address.street", "address.city", "address.postal_code")
+          expect(response.parsed_body["errors"]).to eq("address" => [ "can't be blank" ])
         end
       end
 
