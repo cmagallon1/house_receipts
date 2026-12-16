@@ -4,6 +4,458 @@ info:
   title: API V1
   version: v1
 paths:
+  "/v1/estates":
+    get:
+      summary: Lists the user's estates
+      tags:
+      - Estates
+      responses:
+        '200':
+          description: estates listed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estates:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        price:
+                          type: string
+                        description:
+                          type: string
+                        address:
+                          type: object
+                          properties:
+                            street:
+                              type: string
+                              example: Av. Reforma 1
+                            city:
+                              type: string
+                              example: Ciudad de México
+                            postal_code:
+                              type: string
+                              example: '06600'
+                            country:
+                              type: string
+                              example: MX
+                          required:
+                          - street
+                          - city
+                          - postal_code
+                          - country
+                      required:
+                      - id
+                      - price
+                      - description
+                      - address
+                  pagy:
+                    type: object
+                required:
+                - estates
+                - pagy
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+    post:
+      summary: Creates an estate
+      tags:
+      - Estates
+      parameters: []
+      responses:
+        '201':
+          description: estate created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estate:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      price:
+                        type: string
+                      description:
+                        type: string
+                      address:
+                        type: object
+                        properties:
+                          street:
+                            type: string
+                            example: Av. Reforma 1
+                          city:
+                            type: string
+                            example: Ciudad de México
+                          postal_code:
+                            type: string
+                            example: '06600'
+                          country:
+                            type: string
+                            example: MX
+                        required:
+                        - street
+                        - city
+                        - postal_code
+                        - country
+                    required:
+                    - id
+                    - price
+                    - description
+                    - address
+                required:
+                - estate
+        '422':
+          description: address is not an object
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '400':
+          description: estate key missing
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estate:
+                  type: object
+                  properties:
+                    price:
+                      type: number
+                      example: 1500.5
+                    description:
+                      type: string
+                      example: Two bedroom apartment
+                    address:
+                      type: object
+                      properties:
+                        street:
+                          type: string
+                          example: Av. Reforma 1
+                        city:
+                          type: string
+                          example: Ciudad de México
+                        postal_code:
+                          type: string
+                          example: '06600'
+                        country:
+                          type: string
+                          example: MX
+                      required:
+                      - street
+                      - city
+                      - postal_code
+                  required:
+                  - price
+                  - description
+                  - address
+              required:
+              - estate
+  "/v1/estates/{id}":
+    parameters:
+    - name: id
+      in: path
+      example: 1
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Shows an estate
+      tags:
+      - Estates
+      responses:
+        '200':
+          description: estate found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estate:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      price:
+                        type: string
+                      description:
+                        type: string
+                      address:
+                        type: object
+                        properties:
+                          street:
+                            type: string
+                            example: Av. Reforma 1
+                          city:
+                            type: string
+                            example: Ciudad de México
+                          postal_code:
+                            type: string
+                            example: '06600'
+                          country:
+                            type: string
+                            example: MX
+                        required:
+                        - street
+                        - city
+                        - postal_code
+                        - country
+                    required:
+                    - id
+                    - price
+                    - description
+                    - address
+                required:
+                - estate
+        '404':
+          description: estate not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+    patch:
+      summary: Updates an estate
+      tags:
+      - Estates
+      parameters: []
+      responses:
+        '200':
+          description: estate updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  estate:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      price:
+                        type: string
+                      description:
+                        type: string
+                      address:
+                        type: object
+                        properties:
+                          street:
+                            type: string
+                            example: Av. Reforma 1
+                          city:
+                            type: string
+                            example: Ciudad de México
+                          postal_code:
+                            type: string
+                            example: '06600'
+                          country:
+                            type: string
+                            example: MX
+                        required:
+                        - street
+                        - city
+                        - postal_code
+                        - country
+                    required:
+                    - id
+                    - price
+                    - description
+                    - address
+                required:
+                - estate
+        '422':
+          description: invalid estate
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '404':
+          description: estate not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                estate:
+                  type: object
+                  properties:
+                    price:
+                      type: number
+                      example: 1800
+                    description:
+                      type: string
+                      example: Renovated apartment
+              required:
+              - estate
+    delete:
+      summary: Deletes an estate
+      tags:
+      - Estates
+      responses:
+        '204':
+          description: estate deleted
+        '404':
+          description: estate not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '422':
+          description: estate has contracts
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
   "/v1/session":
     post:
       summary: Signs in a user
@@ -41,7 +493,11 @@ paths:
                 type: object
                 properties:
                   errors:
-                    type: string
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
                 required:
                 - errors
         '400':
