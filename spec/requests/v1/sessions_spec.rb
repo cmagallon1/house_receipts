@@ -53,7 +53,7 @@ RSpec.describe "V1::Sessions", type: :request do
 
       response "401", "invalid credentials" do
         schema type: :object,
-               properties: { errors: { type: :string } },
+               properties: { errors: { type: :object, additionalProperties: { type: :array, items: { type: :string } } } },
                required: %w[errors]
 
         before { create(:user, email_address: "john@gmail.com", password: "password123") }
@@ -65,7 +65,7 @@ RSpec.describe "V1::Sessions", type: :request do
             expect { submit_request(example.metadata) }.not_to change { Session.count }
             assert_response_matches_metadata(example.metadata)
             expect(response.cookies["session_id"]).to be_blank
-            expect(response.parsed_body["errors"]).to eq("Invalid email address or password")
+            expect(response.parsed_body["errors"]).to eq({ "base" => [ "Invalid email address or password" ] })
           end
         end
 
@@ -74,7 +74,7 @@ RSpec.describe "V1::Sessions", type: :request do
 
           it "returns invalid credentials error" do |example|
             expect { submit_request(example.metadata) }.not_to change { Session.count }
-            expect(response.parsed_body["errors"]).to eq("Invalid email address or password")
+            expect(response.parsed_body["errors"]).to eq({ "base" => [ "Invalid email address or password" ] })
           end
         end
       end
