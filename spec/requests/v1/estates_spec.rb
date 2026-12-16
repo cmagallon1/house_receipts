@@ -45,6 +45,38 @@ RSpec.describe "V1::Estates", type: :request do
          headers: { "CONTENT_TYPE" => "application/json" }
   end
 
+  shared_examples "an authenticated endpoint" do
+    response "401", "not authenticated", unauthenticated: true do
+      schema error_schema
+
+      let(:id) { 0 }
+
+      run_test!
+    end
+  end
+
+  shared_examples "an endpoint scoped to the user's estates" do
+    response "404", "estate not found" do
+      schema error_schema
+
+      context "when the estate does not exist" do
+        let(:id) { 0 }
+
+        run_test!
+      end
+
+      context "when the estate belongs to another user" do
+        let!(:estate) { create(:estate, user: other_user) }
+        let(:id) { estate.id }
+
+        it "does not expose or change it" do |example|
+          expect { submit_request(example.metadata) }.not_to change { Estate.find_by(id: estate.id)&.attributes }
+          assert_response_matches_metadata(example.metadata)
+        end
+      end
+    end
+  end
+
   path "/v1/estates" do
     get "Lists the user's estates" do
       tags "Estates"
@@ -82,11 +114,7 @@ RSpec.describe "V1::Estates", type: :request do
         end
       end
 
-      response "401", "not authenticated", unauthenticated: true do
-        schema error_schema
-
-        run_test!
-      end
+      include_examples "an authenticated endpoint"
     end
 
     post "Creates an estate" do
@@ -198,11 +226,7 @@ RSpec.describe "V1::Estates", type: :request do
         run_test!
       end
 
-      response "401", "not authenticated", unauthenticated: true do
-        schema error_schema
-
-        run_test!
-      end
+      include_examples "an authenticated endpoint"
     end
   end
 
@@ -226,29 +250,9 @@ RSpec.describe "V1::Estates", type: :request do
         end
       end
 
-      response "404", "estate not found" do
-        schema error_schema
+      include_examples "an endpoint scoped to the user's estates"
 
-        context "when the estate does not exist" do
-          let(:id) { 0 }
-
-          run_test!
-        end
-
-        context "when the estate belongs to another user" do
-          let(:id) { create(:estate, user: other_user).id }
-
-          run_test!
-        end
-      end
-
-      response "401", "not authenticated", unauthenticated: true do
-        schema error_schema
-
-        let(:id) { 0 }
-
-        run_test!
-      end
+      include_examples "an authenticated endpoint"
     end
 
     patch "Updates an estate" do
@@ -334,33 +338,9 @@ RSpec.describe "V1::Estates", type: :request do
         end
       end
 
-      response "404", "estate not found" do
-        schema error_schema
+      include_examples "an endpoint scoped to the user's estates"
 
-        context "when the estate does not exist" do
-          let(:id) { 0 }
-
-          run_test!
-        end
-
-        context "when the estate belongs to another user" do
-          let(:estate) { create(:estate, user: other_user) }
-          let(:id) { estate.id }
-
-          it "does not update it" do |example|
-            expect { submit_request(example.metadata) }.not_to change { estate.reload.description }
-            assert_response_matches_metadata(example.metadata)
-          end
-        end
-      end
-
-      response "401", "not authenticated", unauthenticated: true do
-        schema error_schema
-
-        let(:id) { 0 }
-
-        run_test!
-      end
+      include_examples "an authenticated endpoint"
     end
 
     delete "Deletes an estate" do
@@ -378,25 +358,7 @@ RSpec.describe "V1::Estates", type: :request do
         end
       end
 
-      response "404", "estate not found" do
-        schema error_schema
-
-        context "when the estate does not exist" do
-          let(:id) { 0 }
-
-          run_test!
-        end
-
-        context "when the estate belongs to another user" do
-          let!(:estate) { create(:estate, user: other_user) }
-          let(:id) { estate.id }
-
-          it "does not delete it" do |example|
-            expect { submit_request(example.metadata) }.not_to change { Estate.count }
-            assert_response_matches_metadata(example.metadata)
-          end
-        end
-      end
+      include_examples "an endpoint scoped to the user's estates"
 
       response "422", "estate has contracts" do
         schema validation_errors_schema
@@ -412,13 +374,7 @@ RSpec.describe "V1::Estates", type: :request do
         end
       end
 
-      response "401", "not authenticated", unauthenticated: true do
-        schema error_schema
-
-        let(:id) { 0 }
-
-        run_test!
-      end
+      include_examples "an authenticated endpoint"
     end
   end
 end
