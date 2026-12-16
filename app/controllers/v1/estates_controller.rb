@@ -22,7 +22,9 @@ class V1::EstatesController < ApplicationController
   end
 
   def update
-    estate.update!(estate_params)
+    estate.assign_attributes(estate_params)
+    estate.address.assign_attributes(address_params) if address_params.present?
+    estate.save!
 
     render json: { estate: attributes_for(estate) }, status: :ok
   end
@@ -53,7 +55,7 @@ class V1::EstatesController < ApplicationController
   end
 
   def estate_params
-    params.expect(estate: [ :price, :description ])
+    params.require(:estate).permit(:price, :description)
   end
 
   def address_params

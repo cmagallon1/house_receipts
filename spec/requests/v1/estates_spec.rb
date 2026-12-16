@@ -254,7 +254,16 @@ RSpec.describe "V1::Estates", type: :request do
             type: :object,
             properties: {
               price: { type: :number, example: 1800 },
-              description: { type: :string, example: "Renovated apartment" }
+              description: { type: :string, example: "Renovated apartment" },
+              address: {
+                type: :object,
+                properties: {
+                  street: { type: :string, example: "Av. Reforma 1" },
+                  city: { type: :string, example: "Ciudad de México" },
+                  postal_code: { type: :string, example: "06600" },
+                  country: { type: :string, example: "MX" }
+                }
+              }
             }
           }
         },
@@ -273,6 +282,24 @@ RSpec.describe "V1::Estates", type: :request do
         run_test! "updates the requested estate" do
           expect(estate.reload.description).to eq(estate_params[:estate][:description])
         end
+
+        context "when the address is sent" do
+          let(:new_address) { attributes_for(:address) }
+          let(:estate_params) { { estate: { address: new_address } } }
+
+          run_test! "updates the address" do |response|
+            expect(estate.address.reload).to have_attributes(new_address.slice(:street, :city, :postal_code))
+            expect(response.parsed_body["estate"]["address"]).to include("street" => new_address[:street])
+          end
+        end
+
+        context "when only part of the address is sent" do
+          let(:estate_params) { { estate: { address: { city: Faker::Address.city } } } }
+
+          run_test! "keeps the other address fields" do
+            expect(estate.address.reload).to have_attributes(city: estate_params[:estate][:address][:city], street: estate.address.street)
+          end
+        end
       end
 
       response "422", "invalid estate" do
@@ -286,6 +313,15 @@ RSpec.describe "V1::Estates", type: :request do
           expect { submit_request(example.metadata) }.not_to change { estate.reload.price }
           assert_response_matches_metadata(example.metadata)
           expect(response.parsed_body["errors"]).to have_key("price")
+        end
+
+        context "when the address is invalid" do
+          let(:estate_params) { { estate: { description: Faker::Lorem.sentence, address: { postal_code: "123" } } } }
+
+          it "returns the address errors and updates nothing" do |example|
+            expect { submit_request(example.metadata) }.not_to change { [ estate.reload.description, estate.address.reload.postal_code ] }
+            expect(response.parsed_body["errors"]).to have_key("address.postal_code")
+          end
         end
       end
 

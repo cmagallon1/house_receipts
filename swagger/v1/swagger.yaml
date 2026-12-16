@@ -402,6 +402,21 @@ paths:
                     description:
                       type: string
                       example: Renovated apartment
+                    address:
+                      type: object
+                      properties:
+                        street:
+                          type: string
+                          example: Av. Reforma 1
+                        city:
+                          type: string
+                          example: Ciudad de México
+                        postal_code:
+                          type: string
+                          example: '06600'
+                        country:
+                          type: string
+                          example: MX
               required:
               - estate
     delete:
