@@ -4,6 +4,505 @@ info:
   title: API V1
   version: v1
 paths:
+  "/v1/estates/{estate_id}/contracts":
+    parameters:
+    - name: estate_id
+      in: path
+      example: 1
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Lists the estate's contracts
+      tags:
+      - Contracts
+      parameters:
+      - name: limit
+        in: query
+        required: false
+        example: 10
+        description: Contracts per page. Defaults to 10, maximum 100
+        schema:
+          type: integer
+      - name: page
+        in: query
+        required: false
+        example: WyIyMDI3LTAxLTAxIl0
+        description: Cursor of the page to return, as given in `pagy.next_url`. Omit
+          for the first page
+        schema:
+          type: string
+      responses:
+        '200':
+          description: contracts listed
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contracts:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        occupier_name:
+                          type: string
+                        start_date:
+                          type: string
+                          format: date
+                        finish_date:
+                          type: string
+                          format: date
+                        payment_method:
+                          type: string
+                          enum:
+                          - cash
+                          - spei
+                          - check
+                        payment_day:
+                          type: integer
+                      required:
+                      - id
+                      - occupier_name
+                      - start_date
+                      - finish_date
+                      - payment_method
+                      - payment_day
+                  pagy:
+                    type: object
+                required:
+                - contracts
+                - pagy
+        '404':
+          description: estate not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+    post:
+      summary: Creates a contract
+      tags:
+      - Contracts
+      parameters: []
+      responses:
+        '201':
+          description: contract created
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contract:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      occupier_name:
+                        type: string
+                      start_date:
+                        type: string
+                        format: date
+                      finish_date:
+                        type: string
+                        format: date
+                      payment_method:
+                        type: string
+                        enum:
+                        - cash
+                        - spei
+                        - check
+                      payment_day:
+                        type: integer
+                    required:
+                    - id
+                    - occupier_name
+                    - start_date
+                    - finish_date
+                    - payment_method
+                    - payment_day
+                required:
+                - contract
+        '422':
+          description: invalid contract
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '400':
+          description: contract key missing or invalid characters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '404':
+          description: estate not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contract:
+                  type: object
+                  properties:
+                    occupier_name:
+                      type: string
+                      example: Juan Pérez
+                    start_date:
+                      type: string
+                      format: date
+                      example: '2027-01-01'
+                    finish_date:
+                      type: string
+                      format: date
+                      example: '2027-12-31'
+                    payment_method:
+                      type: string
+                      enum:
+                      - cash
+                      - spei
+                      - check
+                      example: spei
+                    payment_day:
+                      type: integer
+                      example: 5
+                  required:
+                  - occupier_name
+                  - start_date
+                  - finish_date
+                  - payment_day
+              required:
+              - contract
+  "/v1/estates/{estate_id}/contracts/{id}":
+    parameters:
+    - name: estate_id
+      in: path
+      example: 1
+      required: true
+      schema:
+        type: integer
+    - name: id
+      in: path
+      example: 1
+      required: true
+      schema:
+        type: integer
+    get:
+      summary: Shows a contract
+      tags:
+      - Contracts
+      responses:
+        '200':
+          description: contract found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contract:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      occupier_name:
+                        type: string
+                      start_date:
+                        type: string
+                        format: date
+                      finish_date:
+                        type: string
+                        format: date
+                      payment_method:
+                        type: string
+                        enum:
+                        - cash
+                        - spei
+                        - check
+                      payment_day:
+                        type: integer
+                    required:
+                    - id
+                    - occupier_name
+                    - start_date
+                    - finish_date
+                    - payment_method
+                    - payment_day
+                required:
+                - contract
+        '404':
+          description: contract not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+    patch:
+      summary: Updates a contract
+      tags:
+      - Contracts
+      parameters: []
+      responses:
+        '200':
+          description: contract updated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  contract:
+                    type: object
+                    properties:
+                      id:
+                        type: integer
+                      occupier_name:
+                        type: string
+                      start_date:
+                        type: string
+                        format: date
+                      finish_date:
+                        type: string
+                        format: date
+                      payment_method:
+                        type: string
+                        enum:
+                        - cash
+                        - spei
+                        - check
+                      payment_day:
+                        type: integer
+                    required:
+                    - id
+                    - occupier_name
+                    - start_date
+                    - finish_date
+                    - payment_method
+                    - payment_day
+                required:
+                - contract
+        '422':
+          description: invalid contract
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '400':
+          description: contract key missing or invalid characters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '404':
+          description: contract not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                contract:
+                  type: object
+                  properties:
+                    occupier_name:
+                      type: string
+                      example: Juan Pérez
+                    start_date:
+                      type: string
+                      format: date
+                      example: '2027-01-01'
+                    finish_date:
+                      type: string
+                      format: date
+                      example: '2027-12-31'
+                    payment_method:
+                      type: string
+                      enum:
+                      - cash
+                      - spei
+                      - check
+                      example: spei
+                    payment_day:
+                      type: integer
+                      example: 5
+              required:
+              - contract
+    delete:
+      summary: Deletes a contract
+      tags:
+      - Contracts
+      responses:
+        '204':
+          description: contract deleted
+        '404':
+          description: contract not found
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
+        '401':
+          description: not authenticated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
   "/v1/estates":
     get:
       summary: Lists the user's estates

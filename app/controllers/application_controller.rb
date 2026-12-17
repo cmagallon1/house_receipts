@@ -7,8 +7,8 @@ class ApplicationController < ActionController::API
 
   before_action :reject_null_bytes
 
-  rescue_from ActiveRecord::RecordNotFound do |_e|
-    render json: { errors: { base: [ "Record not found" ] } }, status: :not_found
+  rescue_from ActiveRecord::RecordNotFound do |e|
+    render json: { errors: { base: [ "#{e.model || 'Record'} not found" ] } }, status: :not_found
   end
 
   rescue_from ActionController::ParameterMissing do |e|
