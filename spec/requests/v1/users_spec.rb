@@ -108,10 +108,28 @@ RSpec.describe "V1::Users", type: :request do
         end
       end
 
-      response "400", "user key missing" do
-        let(:user_params) { {} }
+      response "400", "user key missing or invalid characters" do
+        schema type: :object,
+               properties: { errors: { type: :object, additionalProperties: { type: :array, items: { type: :string } } } },
+               required: %w[errors]
 
-        run_test!
+        context "when the user key is missing" do
+          let(:user_params) { {} }
+
+          run_test!
+        end
+
+        context "when the email contains a null byte" do
+          let(:user_params) do
+            { user: { name: Faker::Name.name, email_address: Faker::Internet.email.sub("@", "\u0000@"), password: Faker::Internet.password(min_length: 8) } }
+          end
+
+          it "rejects the request without creating a user" do |example|
+            expect { submit_request(example.metadata) }.not_to change { User.count }
+            assert_response_matches_metadata(example.metadata)
+            expect(response.parsed_body["errors"]).to eq("base" => [ "Request contains invalid characters" ])
+          end
+        end
       end
 
       response "415", "unsupported media type" do

@@ -138,7 +138,7 @@ paths:
                 required:
                 - errors
         '400':
-          description: estate key missing
+          description: estate key missing or invalid characters
           content:
             application/json:
               schema:
@@ -357,6 +357,21 @@ paths:
                         type: string
                 required:
                 - errors
+        '400':
+          description: estate key missing or invalid characters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
         '404':
           description: estate not found
           content:
@@ -516,7 +531,20 @@ paths:
                 required:
                 - errors
         '400':
-          description: user key missing
+          description: user key missing or invalid characters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
         '415':
           description: unsupported media type
       requestBody:
@@ -593,7 +621,20 @@ paths:
                 required:
                 - errors
         '400':
-          description: user key missing
+          description: user key missing or invalid characters
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  errors:
+                    type: object
+                    additionalProperties:
+                      type: array
+                      items:
+                        type: string
+                required:
+                - errors
         '415':
           description: unsupported media type
       requestBody:
