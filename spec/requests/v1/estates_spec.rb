@@ -218,12 +218,24 @@ RSpec.describe "V1::Estates", type: :request do
         end
       end
 
-      response "400", "estate key missing" do
+      response "400", "estate key missing or invalid characters" do
         schema error_schema
 
-        let(:estate_params) { {} }
+        context "when the estate key is missing" do
+          let(:estate_params) { {} }
 
-        run_test!
+          run_test!
+        end
+
+        context "when the description contains a null byte" do
+          let(:estate_params) { { estate: attributes_for(:estate, description: "#{Faker::Lorem.sentence}\u0000").merge(address_attributes: address_params) } }
+
+          it "rejects the request without creating an estate" do |example|
+            expect { submit_request(example.metadata) }.not_to change { Estate.count }
+            assert_response_matches_metadata(example.metadata)
+            expect(response.parsed_body["errors"]).to eq("base" => [ "Request contains invalid characters" ])
+          end
+        end
       end
 
       include_examples "an authenticated endpoint"
@@ -334,6 +346,29 @@ RSpec.describe "V1::Estates", type: :request do
           it "returns the address errors and updates nothing" do |example|
             expect { submit_request(example.metadata) }.not_to change { [ estate.reload.description, estate.address.reload.postal_code ] }
             expect(response.parsed_body["errors"]).to have_key("address.postal_code")
+          end
+        end
+      end
+
+      response "400", "estate key missing or invalid characters" do
+        schema error_schema
+
+        let(:estate) { create(:estate, user:) }
+        let(:id) { estate.id }
+
+        context "when the estate key is missing" do
+          let(:estate_params) { {} }
+
+          run_test!
+        end
+
+        context "when the description contains a null byte" do
+          let(:estate_params) { { estate: { description: "#{Faker::Lorem.sentence}\u0000" } } }
+
+          it "rejects the request without updating the estate" do |example|
+            expect { submit_request(example.metadata) }.not_to change { estate.reload.attributes }
+            assert_response_matches_metadata(example.metadata)
+            expect(response.parsed_body["errors"]).to eq("base" => [ "Request contains invalid characters" ])
           end
         end
       end
