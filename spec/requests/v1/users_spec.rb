@@ -81,7 +81,7 @@ RSpec.describe "V1::Users", type: :request do
 
           it "returns name error" do |example|
             expect { submit_request(example.metadata) }.not_to change { User.count }
-            expect(response).to have_http_status(:unprocessable_entity)
+            expect(response).to have_http_status(:unprocessable_content)
             expect(response.cookies["session_id"]).to be_blank
             expect(response.parsed_body["errors"]).to eq({ "name" => [ "can't be blank" ] })
           end
@@ -92,7 +92,7 @@ RSpec.describe "V1::Users", type: :request do
 
           it "returns email format error" do |example|
             expect { submit_request(example.metadata) }.not_to change { User.count }
-            expect(response).to have_http_status(:unprocessable_entity)
+            expect(response).to have_http_status(:unprocessable_content)
             expect(response.parsed_body["errors"]).to eq({ "email_address" => [ "is invalid" ] })
           end
         end
@@ -102,7 +102,7 @@ RSpec.describe "V1::Users", type: :request do
 
           it "returns password error" do |example|
             expect { submit_request(example.metadata) }.not_to change { User.count }
-            expect(response).to have_http_status(:unprocessable_entity)
+            expect(response).to have_http_status(:unprocessable_content)
             expect(response.parsed_body["errors"]).to eq({ "password" => [ "can't be blank" ] })
           end
         end

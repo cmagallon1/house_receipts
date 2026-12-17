@@ -16,7 +16,7 @@ class V1::UsersController < ApplicationController
         },
         status: :created
     else
-      render json: { errors: user.errors.messages }, status: :unprocessable_entity
+      render json: { errors: user.errors.messages }, status: :unprocessable_content
     end
   end
 

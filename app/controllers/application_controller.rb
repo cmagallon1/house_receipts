@@ -14,11 +14,11 @@ class ApplicationController < ActionController::API
   end
 
   rescue_from ActiveRecord::RecordInvalid do |e|
-    render json: { errors: e.record.errors.messages }, status: :unprocessable_entity
+    render json: { errors: e.record.errors.messages }, status: :unprocessable_content
   end
 
   rescue_from ActiveRecord::RecordNotDestroyed do |e|
-    render json: { errors: e.record.errors.messages }, status: :unprocessable_entity
+    render json: { errors: e.record.errors.messages }, status: :unprocessable_content
   end
 
   private
