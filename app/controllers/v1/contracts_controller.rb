@@ -51,7 +51,7 @@ class V1::ContractsController < ApplicationController
   end
 
   def contract
-    @contract ||= estate.contracts.find(params[:id])
+    @contract ||= Current.user.contracts.find(params[:id])
   end
 
   def estate

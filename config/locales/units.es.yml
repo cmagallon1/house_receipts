@@ -1,0 +1,4 @@
+es:
+  units:
+    peso: { one: peso, other: pesos, gender: male }
+    centavo: { one: centavo, other: centavos }
