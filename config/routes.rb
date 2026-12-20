@@ -15,8 +15,10 @@ Rails.application.routes.draw do
   # root "posts#index"
 
   namespace :v1 do
-    resources :estates, except: %i[new edit] do
-      resources :contracts, except: %i[new edit]
+    resources :estates, shallow: true do
+      resources :contracts do
+        resources :receipts
+      end
     end
 
     resources :users, only: [ :create ]

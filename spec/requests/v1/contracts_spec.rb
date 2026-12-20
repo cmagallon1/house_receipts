@@ -81,7 +81,7 @@ RSpec.describe "V1::Contracts", type: :request do
     end
   end
 
-  shared_examples "an endpoint scoped to the estate's contracts" do
+  shared_examples "an endpoint scoped to the user's contracts" do
     response "404", "contract not found" do
       schema error_schema
 
@@ -93,23 +93,13 @@ RSpec.describe "V1::Contracts", type: :request do
         end
       end
 
-      context "when the contract belongs to another estate" do
-        let(:contract) { create(:contract, estate: create(:estate, user:)) }
-
-        it "does not expose or change it" do |example|
-          expect { submit_request(example.metadata) }.not_to change { Contract.find_by(id: contract.id)&.attributes }
-          assert_response_matches_metadata(example.metadata)
-          expect(response.parsed_body["errors"]).to eq("base" => [ "Contract not found" ])
-        end
-      end
-
-      context "when the estate belongs to another user" do
+      context "when the contract belongs to another user" do
         let(:estate) { create(:estate, user: other_user) }
 
         it "does not expose or change it" do |example|
           expect { submit_request(example.metadata) }.not_to change { Contract.find_by(id: contract.id)&.attributes }
           assert_response_matches_metadata(example.metadata)
-          expect(response.parsed_body["errors"]).to eq("base" => [ "Estate not found" ])
+          expect(response.parsed_body["errors"]).to eq("base" => [ "Contract not found" ])
         end
       end
     end
@@ -373,8 +363,7 @@ RSpec.describe "V1::Contracts", type: :request do
     end
   end
 
-  path "/v1/estates/{estate_id}/contracts/{id}" do
-    parameter name: :estate_id, in: :path, type: :integer, example: 1
+  path "/v1/contracts/{id}" do
     parameter name: :id, in: :path, type: :integer, example: 1
 
     let(:contract) { create(:contract, estate:) }
@@ -392,9 +381,17 @@ RSpec.describe "V1::Contracts", type: :request do
             contract.slice(:id, :occupier_name, :start_date, :finish_date, :payment_method, :payment_day).as_json
           )
         end
+
+        context "when the contract belongs to another of the user's estates" do
+          let(:contract) { create(:contract, estate: create(:estate, user:)) }
+
+          run_test! "returns the requested contract" do |response|
+            expect(response.parsed_body["contract"]["id"]).to eq(contract.id)
+          end
+        end
       end
 
-      include_examples "an endpoint scoped to the estate's contracts"
+      include_examples "an endpoint scoped to the user's contracts"
 
       include_examples "an authenticated endpoint"
     end
@@ -499,7 +496,7 @@ RSpec.describe "V1::Contracts", type: :request do
         end
       end
 
-      include_examples "an endpoint scoped to the estate's contracts"
+      include_examples "an endpoint scoped to the user's contracts"
 
       include_examples "an authenticated endpoint"
     end
@@ -518,7 +515,7 @@ RSpec.describe "V1::Contracts", type: :request do
         end
       end
 
-      include_examples "an endpoint scoped to the estate's contracts"
+      include_examples "an endpoint scoped to the user's contracts"
 
       include_examples "an authenticated endpoint"
     end

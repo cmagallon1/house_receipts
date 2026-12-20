@@ -43,6 +43,8 @@ gem "config"
 
 gem "dotenv", groups: [ :development, :test ]
 
+gem "numbers_and_words"
+
 group :development, :test do
   gem "pry", "~> 0.15.0"
 

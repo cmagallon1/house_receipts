@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_07_011607) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_143350) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "btree_gist"
   enable_extension "pg_catalog.plpgsql"
@@ -50,6 +50,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_011607) do
     t.index ["user_id"], name: "index_estates_on_user_id"
   end
 
+  create_table "receipts", force: :cascade do |t|
+    t.bigint "contract_id", null: false
+    t.date "expedition_date", null: false
+    t.decimal "amount", precision: 10, scale: 2, null: false
+    t.string "amount_in_words", null: false
+    t.text "notes", default: "", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["contract_id"], name: "index_receipts_on_contract_id"
+    t.index ["expedition_date"], name: "index_receipts_on_expedition_date"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "ip_address"
@@ -71,5 +83,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_07_011607) do
   add_foreign_key "addresses", "estates"
   add_foreign_key "contracts", "estates"
   add_foreign_key "estates", "users"
+  add_foreign_key "receipts", "contracts"
   add_foreign_key "sessions", "users"
 end

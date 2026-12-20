@@ -176,6 +176,22 @@ RSpec.describe "V1::Estates", type: :request do
           expect(response.parsed_body["errors"]).to have_key("price")
         end
 
+        context "when the price has more than 2 decimal places" do
+          let(:estate_params) { { estate: attributes_for(:estate, price: 10.999).merge(address_attributes: address_params) } }
+
+          run_test! do |response|
+            expect(response.parsed_body["errors"]).to eq("price" => [ "must be a number with at most 2 decimal places" ])
+          end
+        end
+
+        context "when the price is written in scientific notation" do
+          let(:estate_params) { { estate: attributes_for(:estate, price: "1e3").merge(address_attributes: address_params) } }
+
+          run_test! do |response|
+            expect(response.parsed_body["errors"]).to eq("price" => [ "must be a number with at most 2 decimal places" ])
+          end
+        end
+
         context "when the address is invalid" do
           let(:address_params) { attributes_for(:address, postal_code: "123") }
 
