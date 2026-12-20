@@ -11,7 +11,7 @@ class Estate < ApplicationRecord
 
   validates :description, length: { minimum: 5, maximum: 2000 }, allow_blank: true
 
-  validates :price, numericality: { greater_than: 0, less_than: 100_000_000 }, allow_blank: true
+  validates :price, money: true, allow_blank: true
 
   normalizes :description, with: ->(value) { value.strip }
 end
